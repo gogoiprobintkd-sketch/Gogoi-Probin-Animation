@@ -1,0 +1,74 @@
+// BAANS AUR BET, Northeast India: a landscape built from split-bamboo weaves, bamboo poles and cane lashing
+R=rng(58);
+const C={gold:[232,164,52],straw:[250,206,96],smoke:[128,48,24],dark:[52,24,20],green:[74,140,48],leaf:[132,184,58],red:[206,38,28],teal:[14,104,104],night:[18,44,70],black:[30,22,26],amber:[255,140,30],white:[255,240,205]};
+const css=(q,m=1,a=1)=>`rgba(${q.map(v=>Math.max(0,Math.min(255,v*m))|0)},${a})`;
+// a long split strip: skin fibres along its length, a node now and then, rounded shine across
+const TL=900,strips={};function strip(col,w){const k=col+w;if(strips[k])return strips[k];const a=[];for(let v=0;v<5;v++){const l=layer(TL,w),q=C[col];l.fillStyle=css(q,rr(.86,1.1));l.fillRect(0,0,TL,w);for(let i=0;i<w*5;i++){l.strokeStyle=R()<.5?css(q,1.35,rr(.1,.4)):css(q,.55,rr(.1,.4));l.lineWidth=rr(.5,1.3);const y=rr(0,w),x=rr(-200,TL);l.beginPath();l.moveTo(x,y);l.lineTo(x+rr(100,600),y+rr(-.8,.8));l.stroke()}
+ for(let x=rr(60,300);x<TL;x+=rr(260,420)){const g=l.createLinearGradient(x-7,0,x+7,0);g.addColorStop(0,css(q,.5,0));g.addColorStop(.45,css(q,.42,.8));g.addColorStop(.6,css(q,1.5,.8));g.addColorStop(1,css(q,1.3,0));l.fillStyle=g;l.fillRect(x-7,0,14,w)}
+ const g=l.createLinearGradient(0,0,0,w);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.16,'rgba(0,0,0,.08)');g.addColorStop(.34,'rgba(255,250,220,.38)');g.addColorStop(.55,'rgba(255,250,220,.04)');g.addColorStop(.86,'rgba(0,0,0,.18)');g.addColorStop(1,'rgba(0,0,0,.62)');l.fillStyle=g;l.fillRect(0,0,TL,w);a.push(l.canvas)}return strips[k]=a}
+// one woven sheet. up(i,j) says whether the vertical strip is on top at that crossing
+function weave(k,o){const s=o.s,n=Math.ceil(o.w/s),m=Math.ceil(o.h/s),up=o.up,g=s*(o.gap??.1),off=[...Array(n+m+9)].map(()=>rr(0,TL-s*3)|0),wc=o.warp,fc=o.weft;k.save();k.translate(o.x,o.y);k.rotate(o.rot||0);k.fillStyle=o.back||'#1a0c0c';k.fillRect(0,0,n*s,m*s);
+ const seg=(i,j,v)=>{const cc=v?wc(i,j):fc(i,j),t=strip(cc,Math.round(s-g)),z=v?i:n+j,im=t[z%5],a=v?j:i,sx=(off[z]+a*s)%(TL-s);k.save();if(v){k.translate(i*s+s-g/2,j*s);k.rotate(Math.PI/2)}else k.translate(i*s,j*s+g/2);k.drawImage(im,sx,0,s,s-g,0,0,s+.5,s-g);const U=(d)=>{const q=v?up(i,j+d):up(i+d,j);return v?q:!q},e=(x0,x1)=>{const q=k.createLinearGradient(x0,0,x1,0);q.addColorStop(0,'rgba(10,0,0,.72)');q.addColorStop(1,'rgba(10,0,0,0)');k.fillStyle=q;k.fillRect(Math.min(x0,x1),0,Math.abs(x1-x0),s-g)};if(!U(-1))e(0,s*.42);if(!U(1))e(s,s*.58);k.restore()};
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++)seg(i,j,up(i,j));k.restore()}
+const md=(a,b)=>((a%b)+b)%b;
+const PLAIN=(i,j)=>md(i+j,2)==0,TWILL=(i,j)=>md(i+j,4)<2,HERR=(i,j)=>{const p=md(i,16);return md((p<8?p:15-p)+j,4)<2},DIAM=(i,j)=>{const p=md(i,20),q=md(j,20);return md((p<10?p:19-p)+(q<10?q:19-q),4)<2};
+// cut a woven sheet to a shape, bind its edge with cane, drop a shadow
+function piece(p,o,rim){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),l=layer(),a=o.rot||0,L=Math.hypot(x1-x0,y1-y0)*1.05;l.save();poly(l,p,1);l.clip();if(a){const mx=(x0+x1)/2,my=(y0+y1)/2;weave(l,{...o,x:mx-Math.cos(a)*L/2+Math.sin(a)*L/2,y:my-Math.sin(a)*L/2-Math.cos(a)*L/2,w:L,h:L})}else weave(l,{...o,x:x0,y:y0,w:x1-x0+o.s,h:y1-y0+o.s});if(o.shade)o.shade(l);l.restore();
+ c.save();c.shadowColor='rgba(8,2,6,.75)';c.shadowBlur=o.blur||26;c.shadowOffsetX=5;c.shadowOffsetY=o.dy??-8;c.drawImage(l.canvas,0,0);c.restore();if(rim)bind(rim===1?[...p,p[0]]:rim,o.rw||15,o.rc||'smoke')}
+// cane wrapped round an edge: slanted turns
+function bind(p,w,col='smoke',k=c){k.save();k.shadowColor='rgba(8,2,6,.6)';k.shadowBlur=9;k.shadowOffsetY=4;lin(k,p,css(C[col],.4),w);k.restore();const q=C[col];along(p,w*.42).forEach((z,i)=>{const t=z[2]+1.12,dx=Math.cos(t)*w*.56,dy=Math.sin(t)*w*.56;for(const[lw,s]of[[w*.40,css(q,.55)],[w*.29,css(q,rr(1.05,1.25))],[w*.09,css(q,1.9,.75)]])lin(k,[[z[0]-dx,z[1]-dy],[z[0]+dx,z[1]+dy]],s,lw)})}
+function pole(x0,y0,x1,y1,w,col='green',k=c,nd=rr(0,90)){const L=Math.hypot(x1-x0,y1-y0),q=C[col],l=layer(Math.ceil(L),Math.ceil(w)+8);l.translate(0,4);const g=l.createLinearGradient(0,0,0,w);for(const[a,m]of[[0,.32],[.18,.85],[.34,1.55],[.46,1.15],[.75,.66],[1,.24]])g.addColorStop(a,css(q,m));l.fillStyle=g;l.fillRect(0,0,L,w);for(let i=0;i<L/3;i++){l.strokeStyle=css(q,R()<.5?1.4:.5,.14);l.lineWidth=1;const x=rr(0,L),y=rr(2,w-2);l.beginPath();l.moveTo(x,y);l.lineTo(x+rr(30,140),y);l.stroke()}
+ for(let x=nd;x<L;x+=w*4.2+rr(-10,10)){l.fillStyle=css(q,.3,.9);l.fillRect(x,-2,3,w+4);l.fillStyle=g;l.fillRect(x+3,-3,6,w+6);l.fillStyle='rgba(255,255,220,.35)';l.fillRect(x+4,-2,2,w+4);l.fillStyle=css(q,.35,.6);l.fillRect(x+9,0,2,w)}
+ k.save();k.shadowColor='rgba(8,2,6,.7)';k.shadowBlur=14;k.shadowOffsetX=4;k.shadowOffsetY=7;k.translate(x0,y0);k.rotate(Math.atan2(y1-y0,x1-x0));k.drawImage(l.canvas,0,-w/2-4);k.restore()}
+function lash(x,y,r,col='smoke'){c.save();c.shadowColor='rgba(8,2,6,.6)';c.shadowBlur=8;c.shadowOffsetY=3;for(const f of[1,-1])for(let i=-2;i<=2;i++){const o=i*r*.17,a=[[x-r+o,y-r*f-o*f],[x+r+o,y+r*f-o*f]];lin(c,a,css(C[col],.45),r*.17);lin(c,a,css(C[col],1.25),r*.11);lin(c,a,css(C[col],2,.6),r*.03)}c.restore()}
+// ---- sky: smoked twill with evening light coming through the gaps ----
+{const sky=c.createLinearGradient(0,0,0,640);sky.addColorStop(0,'#123a6a');sky.addColorStop(1,'#ff9a2a');weave(c,{x:-10,y:-10,w:W+30,h:760,s:26,gap:.16,up:DIAM,warp:(i,j)=>md(i,20)==9||md(i,20)==10?'amber':'night',weft:(i,j)=>md(j,20)==9||md(j,20)==10?'red':'teal',back:sky});const g=c.createRadialGradient(1290,360,60,1290,360,760);g.addColorStop(0,'rgba(255,190,70,.46)');g.addColorStop(.35,'rgba(255,120,40,.17)');g.addColorStop(1,'rgba(10,4,30,.45)');c.fillStyle=g;c.fillRect(0,0,W,760)}
+// ---- the sun is a jaapi seen from above ----
+const JX=1290,JY=352,JR=236;{c.save();c.shadowColor='rgba(8,2,6,.8)';c.shadowBlur=46;c.shadowOffsetY=16;dot(c,JX,JY,JR,css(C.gold));c.restore();const n=132;for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU;shp(c,[[JX,JY],[JX+Math.cos(a)*JR,JY+Math.sin(a)*JR],[JX+Math.cos(b)*JR,JY+Math.sin(b)*JR]],css(C[i%2?'straw':'gold'],rr(.9,1.1)));lin(c,[[JX+Math.cos(a)*50,JY+Math.sin(a)*50],[JX+Math.cos(a)*JR,JY+Math.sin(a)*JR]],'rgba(70,24,0,.5)',1.4)}
+ const ring=(r,w,col)=>bind([...Array(100)].map((_,i)=>[JX+Math.cos(i/99*TAU)*r,JY+Math.sin(i/99*TAU)*r]),w,col);
+ for(let i=0;i<16;i++){const a=i/16*TAU,h=TAU/32,P=(r,t)=>[JX+Math.cos(t)*r,JY+Math.sin(t)*r];shp(c,[P(206,a),P(172,a+h*.92),P(140,a),P(172,a-h*.92)],i%2?'#c4161c':'#0c7a4a','#2a0c08',3);shp(c,[P(190,a),P(172,a+h*.45),P(155,a),P(172,a-h*.45)],i%2?'#ffd040':'#fff0cc','#2a0c08',2)}
+ ring(JR,17,'red');ring(218,7,'dark');ring(124,9,'smoke');for(let i=0;i<8;i++){const a=i/8*TAU+.39;shp(c,petal(JX+Math.cos(a)*62,JY+Math.sin(a)*62,a,56,34,1.2),i%2?'#0c7a4a':'#c4161c','#2a0c08',3)}
+ let g=c.createRadialGradient(JX-18,JY-24,4,JX,JY,64);g.addColorStop(0,'#fff2b0');g.addColorStop(.5,'#e8a030');g.addColorStop(1,'#7a2e0c');dot(c,JX,JY,62,g);for(let r=12;r<60;r+=9)dot(c,JX,JY,r,null,'rgba(90,30,0,.55)',2);ring(60,10,'red');dot(c,JX-2,JY-3,9,'#c4161c','#2a0c08',3);
+ g=c.createConicGradient(-.9,JX,JY);for(const[t,a]of[[0,'rgba(40,6,0,.30)'],[.2,'rgba(40,6,0,.38)'],[.45,'rgba(255,240,190,0)'],[.6,'rgba(255,240,190,.34)'],[.78,'rgba(255,240,190,.05)'],[1,'rgba(40,6,0,.30)']])g.addColorStop(t,a);dot(c,JX,JY,JR,g)}
+// ---- hills, each a different weave ----
+const ridge=(a)=>[...curve(a,0,14),[W+40,H+40],[-40,H+40]],R1=[[-40,640],[180,520],[400,600],[640,500],[900,620],[1120,560],[1400,640],[1660,520],[1960,600]],R2=[[-40,760],[240,680],[560,740],[860,660],[1180,740],[1500,670],[1960,740]],R3=[[-40,850],[300,810],[720,850],[1100,800],[1500,850],[1960,815]];
+const sh=(y,a)=>l=>{const g=l.createLinearGradient(0,y,0,y+260);g.addColorStop(0,'rgba(255,220,120,.18)');g.addColorStop(1,`rgba(8,2,14,${a})`);l.fillStyle=g;l.fillRect(0,0,W,H)};
+piece(ridge(R1),{s:20,rot:.785,up:TWILL,warp:()=>'teal',weft:(i,j)=>md(j,9)<2?'straw':'teal',shade:sh(500,.6),rw:15,rc:'gold'},curve(R1,0,14));
+piece(ridge(R2),{s:23,up:HERR,warp:()=>'leaf',weft:(i,j)=>md(j,6)==0?'straw':'green',shade:sh(660,.55),rw:16,rc:'red'},curve(R2,0,14));
+piece(ridge(R3),{s:25,up:(i,j)=>DIAM(i,j),warp:(i,j)=>'red',weft:(i,j)=>md(j,20)>7&&md(j,20)<12?'straw':'smoke',shade:sh(810,.4),rw:18,rc:'gold'},curve(R3,0,14));
+// ---- stilt house, right ----
+{const x=1500,y=560;for(const q of[1520,1610,1700,1790]){pole(q,720,q,900,17,'gold')}pole(1486,722,1826,722,20,'gold');pole(1486,744,1826,744,13,'smoke');
+ piece([[1516,574],[1796,574],[1796,714],[1516,714]],{s:14,up:DIAM,warp:()=>'straw',weft:(i,j)=>md(j,10)<2?'red':'gold',blur:12,dy:4},0);for(const q of[1516,1796])pole(q,566,q,722,14,'gold');
+ c.fillStyle='#1c0a10';c.fillRect(1626,612,60,102);{const g=c.createLinearGradient(0,612,0,714);g.addColorStop(0,'rgba(255,170,50,.9)');g.addColorStop(1,'rgba(255,110,20,.5)');c.fillStyle=g;c.fillRect(1631,617,50,97)}for(const q of[1626,1686])pole(q,610,q,716,8,'smoke');pole(1620,610,1692,610,8,'smoke');
+ // thatch: overlapping split leaves
+ const rf=[[1448,600],[1520,470],[1792,470],[1864,600]];c.save();c.shadowColor='rgba(8,2,6,.7)';c.shadowBlur=18;c.shadowOffsetY=10;shp(c,rf,'#5a2410');c.restore();for(let r=6;r>=0;r--){const v=r/6,Y=484+v*96,a=1512-v*60,b=1800+v*60;for(let X=a;X<b;X+=9){const u=(X-a)/(b-a)-.5;shp(c,petal(X,Y-14,1.57-u*.9+rr(-.06,.06),46,12),css(C[['gold','smoke','amber','straw'][R()*4|0]],rr(.65,1.05)),'rgba(30,8,0,.6)',1)}}pole(1500,472,1812,472,18,'smoke');for(const f of[0,1]){const X=f?1800:1512,s=f?1:-1;pole(X-s*26,506,X+s*30,426,9,'gold');pole(X+s*4,506,X-s*24,430,9,'gold')}
+ // ladder
+ pole(1640,730,1586,900,10,'gold');pole(1684,730,1630,900,10,'gold');for(let i=0;i<6;i++){const v=(i+.6)/6;pole(1632-54*v,730+170*v,1690-54*v,730+170*v,7,'smoke')}}
+// ---- river of long bent slats ----
+{const ys=[];for(let i=0;i<9;i++)ys.push(905+i*21);ys.forEach((y,i)=>{const f=[];for(let x=-30;x<=W+30;x+=16)f.push([x,y+Math.sin(x*.0095+i*.55)*13+Math.sin(x*.004+i)*7]);const col=['teal','night','teal','straw','teal','night','teal','teal','night'][i],q=C[col];c.save();c.shadowColor='rgba(4,2,10,.8)';c.shadowBlur=9;c.shadowOffsetY=-4;lin(c,f,css(q,.45),25);c.restore();lin(c,f,css(q,1.1),20);lin(c,f.map(z=>[z[0],z[1]-4]),css(q,1.9,.55),4.5);for(let k=0;k<4;k++)lin(c,f.map(z=>[z[0],z[1]-7+k*5]),css(q,k%2?.6:1.5,.3),1.2)})
+ // plaited fish
+ for(const[X,Y,s,f,cc]of[[1180,960,1.0,1,'amber'],[1400,978,.74,1,'red'],[760,975,.82,-1,'straw']]){const m=p=>mv(p,X,Y,s,f),b=smooth(m([[92,0],[58,-34],[0,-42],[-52,-18],[-70,0],[-52,18],[0,40],[58,32]]));for(const t of[-.55,-.2,.2,.55]){const a=(f>0?Math.PI:0)+t;shp(c,petal(X-54*s*f,Y,a,74*s,19*s),css(C[cc],1.05),'#1c0a08',2.5)}piece(b,{s:12,rot:.785,up:TWILL,warp:()=>cc,weft:()=>'dark',blur:12,dy:8,rw:7,rc:cc},1);dot(c,X+58*s*f,Y-8*s,8.5*s,'#fff3d0','#1c0a08',3);dot(c,X+60*s*f,Y-8*s,3.6*s,'#1c0a08')}}
+// ---- branch and hornbill, left ----
+pole(-20,868,860,742,40,'green',c,70);for(const[x,y,t,l]of[[700,752,-1.0,120],[716,762,-.45,130],[690,775,.5,112],[92,842,-2.2,110],[84,850,-1.7,120],[800,758,.25,96]]){shp(c,petal(x,y,t,l,26,.8),css(C.green,.95),'#12230c',3);lin(c,[[x,y],[x+Math.cos(t)*l*.9,y+Math.sin(t)*l*.9]],css(C.leaf,1.3),2.5)}
+{const feather=(x,y,t,l,w,col,b=1)=>{const p=petal(x,y,t,l,w,.75);c.save();c.shadowColor='rgba(6,2,6,.75)';c.shadowBlur=8;c.shadowOffsetX=2;c.shadowOffsetY=4;shp(c,p,css(C[col],.95*b));c.restore();c.save();poly(c,p,1);c.clip();const C0=Math.cos(t),S0=Math.sin(t);for(let i=-3;i<4;i++){const o=i*w/7;lin(c,[[x-S0*o,y+C0*o],[x+C0*l-S0*o,y+S0*l+C0*o]],css(C[col],i%2?1.7:.55,.5),1.6)}c.restore();shp(c,p,null,'rgba(12,4,6,.9)',2.4);lin(c,[[x+C0*6,y+S0*6],[x+C0*l*.86,y+S0*l*.86]],css(C[col],2.1,.8),2.6)};
+ // tail: white with a black band
+ for(let i=0;i<7;i++){const t=1.98-i*.075+.12,x=300+i*13,y=640+i*4;feather(x,y,t,300,36,'white',.95);const a=.62,b=.8,Cx=Math.cos(t),Sx=Math.sin(t);c.save();poly(c,petal(x,y,t,300,36,.75),1);c.clip();lin(c,[[x+Cx*300*.7-Sx*30,y+Sx*300*.7+Cx*30],[x+Cx*300*.7+Sx*30,y+Sx*300*.7-Cx*30]],'#1e161a',56);c.restore()}
+ // body woven in smoked and black strips
+ const body=smooth([[500,330],[560,400],[575,500],[540,620],[470,710],[380,735],[310,690],[290,600],[320,500],[390,410],[440,340]]);piece(body,{s:17,rot:.6,up:HERR,warp:()=>'black',weft:(i,j)=>md(j,7)==0?'smoke':'dark',blur:24,dy:10,rw:13,rc:'dark',shade:l=>{const g=l.createLinearGradient(290,400,580,640);g.addColorStop(0,'rgba(255,200,120,.12)');g.addColorStop(1,'rgba(0,0,0,.35)');l.fillStyle=g;l.fillRect(0,0,W,H)}},1);
+ // wing of split slats
+ for(let i=0;i<8;i++){const v=i/7;feather(520-v*150,470+v*70,1.95+v*.10,250-v*40,46,'black',1.5)}
+ for(let i=0;i<7;i++){const v=i/6;feather(516-v*136,452+v*62,1.93+v*.1,150-v*24,42,'white',.95)}
+ for(let i=0;i<7;i++){const v=i/6;feather(512-v*124,436+v*56,1.9+v*.1,112-v*16,42,'smoke',1.1)}
+ // neck plaited in straw
+ const neck=smooth([[420,392],[430,300],[474,226],[548,200],[604,232],[606,290],[574,346],[586,420],[540,470],[460,452]]);piece(neck,{s:15,rot:.785,up:TWILL,warp:()=>'straw',weft:()=>'white',blur:18,dy:6,rw:11,rc:'gold'},1);
+ // black face
+ shp(c,smooth([[560,214],[604,226],[624,262],[604,302],[566,300],[546,256]]),'#1e161a','#0c0608',4);
+ // bill: long bent slats, and the casque
+ const slat=(q,w,col)=>{const p=limb(q.map((z,i)=>[z[0],z[1],w[i]]),12);c.save();c.shadowColor='rgba(6,2,6,.7)';c.shadowBlur=12;c.shadowOffsetY=6;shp(c,p,css(C[col],1));c.restore();const m=curve(q);lin(c,m.map(z=>[z[0],z[1]-w[0]*.16]),css(C[col],1.6,.55),w[0]*.13);for(const o of[-.3,.08,.26])lin(c,m.slice(0,-6).map(z=>[z[0],z[1]+w[0]*o]),css(C[col],.6,.6),1.6);shp(c,p,null,'#2a0e08',3.5)};
+ slat([[596,284],[690,296],[772,336],[818,398]],[30,30,22,3],'gold');slat([[592,250],[700,246],[800,300],[846,392]],[46,46,32,3],'straw');slat([[560,206],[612,182],[668,184],[712,212]],[44,54,44,10],'amber');bind(curve([[570,234],[630,218],[706,222]]),9,'red');
+ for(let i=0;i<4;i++)lin(c,[[640+i*34,232+i*5],[634+i*34,262+i*6]],'#a01818',6);
+ dot(c,590,252,17,'#d3171b','#0c0608',3);dot(c,592,252,8.5,'#120608');dot(c,595,248,2.8,'#fff');
+ for(const x of[402,462]){const y=868-(x+20)/880*126-20;for(const d of[-13,0,13])bind([[x+d,y-16],[x+d+3,y+26]],10,'gold')}}
+// ---- frame of poles, tied with cane ----
+for(const y of[20,H-20]){pole(-20,y,W+20,y,40,'gold')}for(const x of[20,W-20])pole(x,-20,x,H+20,40,'gold');for(const x of[20,W-20])for(const y of[20,H-20])lash(x,y,34,'smoke');for(const x of[480,960,1440])for(const y of[20,H-20])bind([[x-34,y],[x+34,y]],50,'smoke');for(const y of[380,720])for(const x of[20,W-20])bind([[x,y-28],[x,y+28]],50,'smoke');
+c.save();c.globalCompositeOperation='screen';const gg=c.createRadialGradient(JX,JY,40,JX,JY,900);gg.addColorStop(0,'rgba(255,190,90,.20)');gg.addColorStop(1,'rgba(255,120,30,0)');c.fillStyle=gg;c.fillRect(0,0,W,H);c.restore();vig(c,.42,'16,4,24');grain(c,12,1);

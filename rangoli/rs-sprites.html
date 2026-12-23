@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><script>for(const t of['error','unhandledrejection'])addEventListener(t,e=>fetch('/err',{method:'POST',body:(e.message||e.reason&&e.reason.stack)+' line '+e.lineno}).then(()=>fetch('/done',{method:'POST'})))</script>
+<script src=hand3d.js></script><script src=rs-lib.js></script><script>(async()=>{
+const put=async(n,x,q)=>{const b=await new Promise(r=>x.canvas.toBlob(r,q?'image/jpeg':'image/png',q));await fetch('/f/'+n,{method:'POST',body:b})};
+const A=1.0,SP=52,job=+Q.get('list').split(',')[0];const shot=async(n,w,h,o)=>{W=w;H=h;const x=mk(w,h);H3.draw(x,o);await put(n,x)};
+if(job==0){W=3840;H=2160;const f=mk();floor(f,2,0,0);await put('sp-floor',f,.95);H3.aa(2);for(const[n,c]of[['b',C.b],['o',C.o],['v',C.v],['w',C.w]])await shot('sp-bowl-'+n,900,800,{x:380,y:380,s:42,k:1,pc:lin(c)});await shot('sp-diya',640,600,{x:260,y:260,s:44,k:2,a:Math.PI/2,f:1})}
+if(job==1||job==2){H3.aa(1);const p=[0,0,1][job];await shot('sp-hand'+p,3800,2500,{x:240,y:460,s:SP,a:A,p,m:1,pc:lin(C.w)});await shot('sp-shad'+p,3800,2500,{x:240,y:460,s:SP,a:A,p,m:2})}
+if(job==3){H3.aa(2);let k=0;for(const c of['w','b','o','v','t','g'])for(const q of[-1,0,1])await shot(`sp-f-${c}${q+1}`,640,640,{x:240,y:460,s:SP,a:A,q,m:1,pc:lin(C[c])})}
+await fetch('/done',{method:'POST'})})()</script>

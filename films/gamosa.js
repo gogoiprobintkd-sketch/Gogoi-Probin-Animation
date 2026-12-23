@@ -1,0 +1,33 @@
+// GAMOSA, Assam: the whole film is woven, one coloured thread cell at a time. Undone state: bare warp and a thin red line
+R=rng(8);const WHT='#f4ede1',RD='#c2102a',GD='#dd9a16',DK='#5c0716',GY='#c9bfb4';
+const dia=(k,x,y,r,c)=>shp(k,[[x,y-r],[x+r,y],[x,y+r],[x-r,y]],c),nest=(k,x,y,r,c=RD,b=WHT)=>{for(let i=0;r>5;i++,r-=14)dia(k,x,y,r,i%2?b:c)};
+const tree=(k,x,y,s,c=RD)=>{k.fillStyle=c;k.fillRect(x-4,y-190*s,9,190*s);for(let i=0;i<6;i++){const Y=y-30*s-i*28*s,w=(78-i*10)*s;for(const f of[-1,1]){lin(k,[[x,Y],[x+f*w,Y-30*s]],c,9);dia(k,x+f*w,Y-30*s,11*s,c)}}nest(k,x,y-205*s,26*s,c)};
+const STYLE={seed:8,font:'/core/Montserrat-900.woff2',capPx:168,P:{line:RD,raw:WHT,skin:GD,sleeve:RD,a:RD,b:GD,c:WHT,w1:RD,w2:GD,g1:RD,g2:GD,net:DK,pole:GD},lw:9,flip:1,miniS:.3,netw:9,cap:{c:[RD],o:WHT},E:{round:1,size:1.15,white:WHT,line:DK,pupil:DK,w:9,glint:WHT},
+ ink(k,p,w,col,cl){poly(k,p,cl);k.lineJoin='round';k.lineCap='square';k.strokeStyle=DR?RD:col;k.lineWidth=Math.max(8,w);k.stroke()},
+ area(k,p,col){shp(k,p,DR?WHT:col,DR?RD:WHT,8)},
+ fish(k,big,kind,dr){const c1=big?RD:[RD,GD,RD,GD][kind],c2=big?GD:[GD,RD,GD,RD][kind],F=(p,c)=>shp(k,p,dr?WHT:c,dr?RD:WHT,big?10:16);FG.tails.forEach(p=>F(p,c2));F(FG.dorsal,c2);F(FG.ventral,c2);F(FG.body,c1);if(!big){lin(k,FG.gill,dr?RD:WHT,16);dot(k,86,-16,24,dr?RD:WHT);return}
+  const l=dr?RD:WHT;for(let u=.34;u<.95;u+=.105){const h=FG.hh(u)*.86;for(let v=-1;v<=1;v+=.5)if(Math.abs(v*h)<h)dia(k,u*640,v*h*.8,15,l);if(u<.9){const U=u+.052,H=FG.hh(U)*.8;for(const v of[-.75,-.25,.25,.75])dia(k,U*640,v*H,13,dr?WHT:GD)}}
+  for(const v of[-1,1])for(const a of[.35,.75])lin(k,[[650,v*6],[640*1.25,v*(30+88*a)]],l,8);lin(k,FG.gill,l,10);lin(k,FG.gill.map(([x,y])=>[x-20,y*.88]),dr?RD:GD,8);F(FG.crown,GD);lin(k,[FG.cr(-46,0),FG.cr(46,0)],RD,10);FG.gems.forEach(g=>dia(k,g[0],g[1],15,dr?WHT:RD))},
+ world(k,dr){k.fillStyle=WHT;k.fillRect(0,0,VW,WH);if(dr){k.fillStyle=GY;for(let x=0;x<VW;x+=24)k.fillRect(x,0,8,WH);return}
+  // sky: birds of the loom, hills, a jaapi moon band
+  for(let i=0;i<9;i++)nest(k,60+i*120,80,46,i%2?GD:RD);k.fillStyle=RD;k.fillRect(0,142,VW,10);k.fillRect(0,160,VW,6);
+  for(const[x,y,s]of[[170,280,1],[330,220,.8],[430,360,.9],[120,470,.75]])for(const f of[-1,1])lin(k,[[x,y],[x+f*34*s,y-28*s],[x+f*66*s,y-10*s]],RD,10);
+  const hl=(y,a,f,c,ph)=>{const p=[];for(let x=-20;x<=1100;x+=20)p.push([x,y-a*Math.abs(Math.sin(x*f+ph))]);shp(k,[...p,[1100,WL],[-20,WL]],WHT);lin(k,p,c,12);lin(k,p.map(q=>[q[0],q[1]+26]),c,7)};hl(960,190,.0042,GD,.4);hl(1050,130,.0061,RD,2);for(const x of[90,250,880,1000])tree(k,x,1100,.72,x%20?RD:GD);
+  // rhino on the bank
+  {const m=p=>mv(p,560,1010,1.0);shp(k,m([[-130,-60],[-90,-96],[60,-100],[96,-70],[120,-96],[150,-80],[196,-130],[190,-60],[176,-14],[120,-6],[96,30],[96,96],[52,96],[48,40],[-50,40],[-54,96],[-104,96],[-110,20],[-134,0]]),RD,WHT,12);dia(k,712,948,8,WHT);for(const x of[-60,0,54])lin(k,m([[x,-92],[x+10,26]]),WHT,8)}
+  // deep: rows of woven motifs
+  for(let j=0;j<9;j++)for(let i=0;i<4;i++){const x=(j%2?135:270)+i*270,y=WL+130+j*205;if(y<2860)nest(k,x,y,30,j%2?GD:RD)}
+  k.fillStyle=RD;k.fillRect(0,2980,VW,14);k.fillStyle=GD;k.fillRect(0,3004,VW,10);for(let i=0;i<10;i++)nest(k,54+i*108,3120,62,i%2?GD:RD);k.fillStyle=RD;k.fillRect(0,3200,VW,100)},
+ surf(k,p){lin(k,p,WHT,40);lin(k,p,RD,15);lin(k,p.map(q=>[q[0],q[1]+26]),GD,9)},waveLen:110,waveGap:102,wave(k,p,j){lin(k,[p[0],p[5],p[10],p[15],p[20]].filter(Boolean),DR?GY:j%3==1?GD:RD,8.5)},
+ bubble(k,x,y,r){dia(k,x,y,r*.8+5,GD)},drop(k,x,y,r,i){dia(k,x,y,r*1.3,i%3?RD:GD)},
+ weed(k,p,i){const c=DR?RD:i%2?GD:RD;lin(k,p,c,10);along(p,60).slice(1).forEach(q=>{for(const s of[-1,1]){const e=[q[0]+s*46,q[1]-32];lin(k,[[q[0],q[1]],e],c,9);dia(k,e[0],e[1],13,c)}})},
+ sun(k){dot(k,0,0,250,WHT);for(let i=0;i<24;i++){const a=i/24*TAU;lin(k,[[Math.cos(a)*150,Math.sin(a)*150],[Math.cos(a)*(i%2?195:230),Math.sin(a)*(i%2?195:230)]],RD,13)}dot(k,0,0,128,DR?WHT:GD,DR?RD:null,8);dot(k,0,0,100,WHT);dot(k,0,0,74,RD)},sunSpin:.35,
+ halo(k,r){if(r==0){dot(k,0,0,610,WHT);for(let i=0;i<16;i++){const a=i/16*TAU;k.save();k.rotate(a);nest(k,520,0,78,i%2?GD:RD);k.restore()}dot(k,0,0,430,null,RD,14)}else{for(let i=0;i<12;i++){k.save();k.rotate(i/12*TAU);shp(k,[[180,0],[290,-62],[400,0],[290,62]],i%2?RD:GD);shp(k,[[230,0],[290,-34],[350,0],[290,34]],WHT);k.restore()}dot(k,0,0,170,null,RD,12)}},
+ frame(k){k.fillStyle=WHT;for(const x of[0,VW-54])k.fillRect(x,0,54,VH);k.fillRect(0,0,VW,60);k.fillRect(0,VH-60,VW,60);k.fillStyle=RD;for(const x of[6,VW-18])k.fillRect(x,0,12,VH);for(const x of[42,VW-54])k.fillRect(x,48,12,VH-96);k.fillRect(42,48,VW-84,12);k.fillRect(42,VH-60,VW-84,12);for(let y=24;y<VH;y+=48)for(const x of[30,VW-30])dia(k,x,y,13,GD);for(let x=60;x<VW;x+=48)for(const y of[24,VH-24])dia(k,x,y,16,x%96?RD:GD)},
+ // the shuttle weaves the picture in row by row, and the thread runs back out when she leaves the water
+ clip(k,m){const h=Math.floor(m.r/1900*VH*1.1/6)*6;m.d?k.rect(0,VH-h,VW,h):k.rect(0,0,VW,h)},edge(k,e,m,t){const h=m.r/1900*VH*1.1,y=m.d?VH-h:h,x=540+(m.d?-1:1)*430*Math.sin(t*9);if(y>30&&y<VH-30){lin(k,[[54,y],[VW-54,y]],DK,9);shp(k,[[x-120,y],[x-70,y-30],[x+70,y-30],[x+120,y],[x+70,y+30],[x-70,y+30]],GD,DK,9);k.fillStyle=RD;k.fillRect(x-48,y-14,96,28)}},
+ word(k,w,g){k.lineJoin='round';k.strokeStyle=WHT;k.lineWidth=52;k.strokeText(w.s,0,0);k.fillStyle=w.i%2?DK:RD;k.fillText(w.s,0,0)},
+ pixel:(()=>{const N=6,GW=180,GH=320,pal=[[244,237,225],[194,16,42],[221,154,22],[92,7,22],[201,191,180]],LUT=[],V=8;let big,sm,out,id;
+  for(let q=0;q<5;q++)for(let v=0;v<V;v++){const a=new Uint32Array(N*N),j=(v&3)*.018-.03,odd=v>>2;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let m;if(q==0||q==4){const H=(x<3)^(y<3)^odd;m=H?[.9,1.02,.95][y%3]:[.88,1.0,.93][x%3];m=m*.97+j}else{m=[.7,1.0,1.22,1.12,.94,.66][y]+j*2;if(odd&&x==0)m*=.72}const z=pal[q].map(c=>Math.max(0,Math.min(255,c*m)));a[y*N+x]=255<<24|z[2]<<16|z[1]<<8|z[0]}LUT.push(a)}
+  return(O,t,pic)=>{if(!big){big=vl();sm=document.createElement('canvas').getContext('2d',{willReadFrequently:true});sm.canvas.width=GW;sm.canvas.height=GH;id=O.createImageData(VW,VH);out=new Uint32Array(id.data.buffer)}pic(big,t);sm.imageSmoothingQuality='medium';sm.drawImage(big.canvas,0,0,GW,GH);const d=sm.getImageData(0,0,GW,GH).data;for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const i=(y*GW+x)*4,r=d[i],g=d[i+1],b=d[i+2];let q=0,m=1e9;for(let p=0;p<5;p++){const z=pal[p],e=(r-z[0])**2+(g-z[1])**2+(b-z[2])**2+(p==4?500:0);if(e<m){m=e;q=p}}const T=LUT[q*8+((x*7+y*13)&3)+(((x+y)%4==0)?4:0)];for(let v=0;v<N;v++){const o=(y*N+v)*VW+x*N;for(let u=0;u<N;u++)out[o+u]=T[v*N+u]}}O.putImageData(id,0,0)}})(),
+ tex(k){vign(k,.22,'50,10,10')}};

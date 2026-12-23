@@ -1,0 +1,11 @@
+{
+  "name": "gogoi-probin-animation",
+  "version": "1.0.0",
+  "description": "Fifteen animation styles drawn in code, thirteen of them from Indian craft traditions",
+  "author": "Probin Gogoi",
+  "contributors": ["Claude (Anthropic)"],
+  "private": true,
+  "license": "CC-BY-4.0",
+  "engines": { "node": ">=22" },
+  "scripts": { "list": "node render.mjs list" }
+}
