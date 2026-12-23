@@ -4,7 +4,7 @@
 
 ![All thirteen craft styles telling the same fish story](gallery/films.webp)
 
-**Made by Probin Gogoi with Claude.** Fifteen animation styles in one repo. Thirteen come from Indian craft traditions, one draws an explainer in rangoli powder, and one paints a film at night in thick brush strokes. Every frame is drawn by JavaScript in a browser. There are no image generators, stock pictures or packages to install.
+**Made by Probin Gogoi with Claude.** Fifteen animation styles in one repo. Thirteen come from Indian craft traditions, one draws an explainer in rangoli powder, and one paints a film at night in thick brush strokes. Every frame is drawn by JavaScript in a browser. There are no image generators or stock pictures, and drawing needs no packages.
 
 ## Gallery
 
@@ -46,6 +46,30 @@ node render.mjs films/gond --video                # the whole film as an mp4
 
 Pictures and videos are saved in `out/`. A full film is 1,800 frames, so `--video` takes a while. Add your own sound with `--audio song.wav`.
 
+## Make a whole video
+
+The `video/` folder turns pictures and recordings into a finished film, on your own computer and without paid services.
+
+| You want to | Use |
+|---|---|
+| Hear a recording and get every word with its time, and subtitles | `video/listen.py` (Whisper) |
+| Get a free AI voice in Hindi, English and more | `video/speak.py` (Kokoro) |
+| Take out pauses, choose takes, put pictures over the voice | `video/edit.py plan` and `cut` |
+| Add big moving captions | `video/edit.py captions` |
+| Add music and effects at the right loudness | `video/edit.py mix` |
+| Find black pictures, silence and wrong loudness | `video/edit.py check` |
+| Move things with weight and rhythm | [MOTION.md](video/MOTION.md) and `video/motion.js` |
+| Know when and how to cut | [EDITING.md](video/EDITING.md) |
+| Choose voice, music and effects | [SOUND.md](video/SOUND.md) |
+
+These tools need ffmpeg, [Python](https://www.python.org) 3.10 or newer, and this once:
+
+```sh
+python -m pip install -r video/requirements.txt
+```
+
+On Mac and Linux the command may be `python3`. The first use downloads the models: about 500 MB for Whisper small and 350 MB for Kokoro. After that everything works offline, and your recordings stay on your computer.
+
 ## The styles
 
 ![Thirteen Indian art styles drawn in code](gallery/styles.jpg)
@@ -77,6 +101,7 @@ Pictures and videos are saved in `out/`. A full film is 1,800 frames, so `--vide
 - `craft/`: ten-second close-ups of the art being made.
 - `rangoli/`: the powder engine, the 3D hand and two explainers.
 - `painted-night/`: the brush-stroke engine with people, places, props and six test scenes.
+- `video/`: listening, speaking, cutting, captions, sound, and three guides.
 - `core/`: shared drawing helpers and the story engine for `films/`.
 
 To make a new vertical style, copy a file in `films/`, change its colours and its `area`, `ink` and `word` functions, then render it by its new name.

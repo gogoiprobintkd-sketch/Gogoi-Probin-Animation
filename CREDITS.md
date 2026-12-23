@@ -5,7 +5,8 @@
 - Craft traditions: Gamosa (Assam), Kutch embroidery (Gujarat), Madhubani (Bihar), Kani shawl (Kashmir), Warli (Maharashtra), Sanjhi (Mathura), Gond (Madhya Pradesh), Tholu Bommalata (Andhra Pradesh), Kolam (Tamil Nadu), Parchin Kari (Agra), blue pottery (Jaipur), Pattachitra (Odisha), bamboo and cane work (Northeast India).
 - Words in `films/`: the traditional Hindi nursery rhyme "Machhli jal ki rani hai".
 - Poem in `rangoli/rain-poem`: original.
-- Font: Montserrat, SIL Open Font License 1.1, text in `core/Montserrat-OFL.txt`.
+- Font: Montserrat, SIL Open Font License 1.1, text in `core/Montserrat-OFL.txt`. The copy in `video/fonts/` is the same font in TTF form.
+- Tools that `video/` uses and you install yourself: [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (MIT) with OpenAI's Whisper models (MIT), [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT) with the [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voices (Apache 2.0), and [ffmpeg](https://ffmpeg.org) (LGPL or GPL). They are not part of this repo.
 
 ## Sound in the gallery videos
 
