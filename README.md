@@ -1,5 +1,7 @@
 # Probin Gogoi: animation styles made in code
 
+**[See all three free skills](https://gogoiprobintkd-sketch.github.io/)**: animation styles, Vibe Co-Driver and Living Portfolio.
+
 ![All thirteen craft styles telling the same fish story](gallery/films.webp)
 
 **Made by Probin Gogoi with Claude.** Fifteen animation styles in one repo. Thirteen come from Indian craft traditions, one draws an explainer in rangoli powder, and one paints a film at night in thick brush strokes. Every frame is drawn by JavaScript in a browser. There are no image generators, stock pictures or packages to install.
