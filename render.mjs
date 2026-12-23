@@ -16,6 +16,13 @@ const FPS = 60, LEN = { films: 1800, craft: 600, "painted-night": 6, stills: 1 }
 const video = args.includes('--video'), preview = args.includes('--preview');
 const range = s => s.split(',').flatMap(p => { const [a, b = a] = p.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, i) => a + i); });
 const frames = range(video ? opt('frames', `0-${LEN - 1}`) : opt('frames', '0')), workers = Math.min(+opt('workers', Math.max(1, Math.min(4, os.cpus().length >> 1))), frames.length);
+// A video needs ffmpeg. Look for it now, not after 1,800 frames are drawn.
+const FFMPEG = process.env.FFMPEG_PATH || 'ffmpeg';
+if (video && spawnSync(FFMPEG, ['-version'], { stdio: 'ignore' }).status !== 0) {
+  const how = { win32: 'winget install --id Gyan.FFmpeg -e', darwin: 'brew install ffmpeg' }[process.platform] || 'sudo apt install ffmpeg   (Debian and Ubuntu; other systems: use their own package manager)';
+  console.log(`Making a video needs ffmpeg, a free program, and it was not found. No frames were drawn.\nInstall it:\n  ${how}\nThen open a new terminal and run the same command again.\nOther ways to get it: https://ffmpeg.org/download.html\nAlready have it? Set FFMPEG_PATH to its program file.`);
+  process.exit(1);
+}
 if (frames.some(Number.isNaN)) { console.log('Write frames like 0-599 or 0,30,60.'); process.exit(1); }
 
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -38,8 +45,8 @@ const finish = () => {
   if (got < frames.length) bad = 1; console.log(`${got} of ${frames.length} frames -> ${out}`);
   if (video && !bad) {
     const mp4 = out + '.mp4', audio = opt('audio');
-    const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-start_number', String(frames[0]), '-i', path.join(out, '%04d.jpg'), ...(audio ? ['-i', audio, '-c:a', 'aac', '-shortest'] : []), '-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-crf', '19', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', mp4], { stdio: 'inherit' });
-    if (r.status) { bad = 1; console.log('ffmpeg did not finish. Is it installed?'); } else console.log(mp4);
+    const r = spawnSync(FFMPEG, ['-v', 'error', '-y', '-framerate', String(FPS), '-start_number', String(frames[0]), '-i', path.join(out, '%04d.jpg'), ...(audio ? ['-i', audio, '-c:a', 'aac', '-shortest'] : []), '-vf', 'scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-crf', '19', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', mp4], { stdio: 'inherit' });
+    if (r.status !== 0) { bad = 1; console.log('ffmpeg did not finish. The frames are still in ' + out); } else console.log(mp4);
   }
   setTimeout(() => process.exit(bad), 300);
 };

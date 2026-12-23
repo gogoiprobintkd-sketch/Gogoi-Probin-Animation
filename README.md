@@ -26,7 +26,15 @@ Each film runs 30 seconds. The craft films all tell the same fish story.
 
 ## Try one
 
-You need [Node.js](https://nodejs.org) 22 or newer, and Chrome, Edge or Chromium. Making an mp4 also needs [ffmpeg](https://ffmpeg.org).
+You need [Node.js](https://nodejs.org) 22 or newer, and Chrome, Edge or Chromium. Making an mp4 also needs [ffmpeg](https://ffmpeg.org), a free program that joins the frames into a video. Install it once, then open a new terminal:
+
+| Computer | Command |
+|---|---|
+| Windows | `winget install --id Gyan.FFmpeg -e` |
+| Mac with [Homebrew](https://brew.sh) | `brew install ffmpeg` |
+| Ubuntu or Debian | `sudo apt install ffmpeg` |
+
+Without ffmpeg you can still make pictures and watch previews. `render.mjs` looks for it before it starts a video.
 
 ```sh
 node render.mjs list                              # every style

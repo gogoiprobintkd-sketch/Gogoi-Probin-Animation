@@ -9,7 +9,8 @@ description: Make pictures and short animated videos in code in 15 styles - Gamo
 2. Render the nearest existing example with `--frames` and look at it before you write anything.
 3. Work in a new file. Vertical story: copy one from `films/`. Wide picture: copy one from `stills/`. Craft close-up: copy one from `craft/`. Drawn explainer: start from `rangoli/`. Night film with people: start from `painted-night/demo.js`.
 4. Show the user three or four stills and get a yes before you render a full video.
-5. Render with `node render.mjs <style> --video`. Add sound with `--audio <file>`.
+5. A video needs ffmpeg. Run `ffmpeg -version` first. If it is missing, tell the user what it is, ask if you may install it, and only then run the command from README.md for their system. If the current terminal cannot find it after that, open a new one or set `FFMPEG_PATH` to the program file.
+6. Render with `node render.mjs <style> --video`. Add sound with `--audio <file>`.
 
 Rules:
 - A frame depends only on its time. Use the seeded `rng`, never `Math.random`.
